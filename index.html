@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undangan Pernikahan Sari & Syahman</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Alex+Brush&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        inviee: {
+                            bg: '#FAF8F5',
+                            card: '#FFFFFF',
+                            gold: '#C5A059',
+                            goldlight: '#EAD7B0',
+                            golddark: '#9A7734',
+                            dark: '#222222',
+                            subtle: '#666666',
+                            border: '#EBE5D8'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        garamond: ['Cormorant Garamond', 'serif'],
+                        script: ['Alex Brush', 'cursive'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #222222;
+        }
+        .inviee-pattern {
+            background-color: #FAF8F5;
+            background-image: radial-gradient(#C5A059 0.4px, transparent 0.4px);
+            background-size: 16px 16px;
+            opacity: 0.95;
+        }
+        .inviee-gold-gradient {
+            background: linear-gradient(135deg, #DFBE7B 0%, #C5A059 50%, #9A7734 100%);
+        }
+        .inviee-gold-text {
+            background: linear-gradient(135deg, #D4AF37 0%, #C5A059 50%, #8A6B29 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-inviee {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+        }
+        .audio-disk-rotate {
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-inviee-dark bg-inviee-bg min-h-screen pb-24 select-none">
+
+    <!-- TOP CONTROL PANEL (COLLAPSIBLE CUSTOMIZER FOR CUSTOM AUDIO & GUEST LINK) -->
+    <header class="bg-inviee-dark text-stone-100 border-b border-inviee-gold/30 shadow-xl sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto p-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-inviee-gold text-xs font-semibold uppercase tracking-wider">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Panel Pengaturan & Generator Link</span>
+                </div>
+                <button onclick="toggleControlPanel()" class="text-xs text-stone-300 hover:text-inviee-gold flex items-center gap-1">
+                    <span id="panel-toggle-text">Tutup Panel</span>
+                    <i id="panel-toggle-icon" class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
+
+            <div id="control-panel-body" class="mt-3 pt-3 border-t border-stone-800 space-y-3 transition-all duration-300">
+                <!-- Custom Guest Name -->
+                <div class="flex flex-col sm:flex-row gap-2 items-center">
+                    <div class="relative w-full sm:flex-1">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-xs">
+                            <i class="fa-solid fa-user-pen"></i>
+                        </span>
+                        <input type="text" id="input-guest-name" 
+                            class="w-full pl-9 pr-3 py-1.5 text-xs bg-stone-900 text-white border border-stone-700 rounded-lg focus:outline-none focus:border-inviee-gold"
+                            placeholder="Ketik Nama Tamu (contoh: Ersi Base)..." oninput="updateGuestName(this.value)">
+                    </div>
+
+                    <button onclick="copyGeneratedLink()" 
+                        class="w-full sm:w-auto px-4 py-1.5 text-xs bg-inviee-gold hover:bg-inviee-golddark text-stone-900 font-semibold rounded-lg flex items-center justify-center gap-1.5 transition active:scale-95 shadow">
+                        <i class="fa-solid fa-link"></i>
+                        <span>Salin Link Tamu</span>
+                    </button>
+                </div>
+
+                <!-- Custom Audio Setup -->
+                <div class="bg-stone-900 p-2.5 rounded-lg border border-stone-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-stone-300">
+                        <i class="fa-solid fa-music text-inviee-gold"></i>
+                        <span class="font-medium">Custom Backsound Audio:</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <input type="text" id="custom-music-url" placeholder="Paste URL MP3 direct link..." 
+                            class="bg-stone-800 text-stone-200 border border-stone-700 rounded px-2 py-1 text-xs w-full sm:w-48 focus:outline-none focus:border-inviee-gold">
+                        
+                        <button onclick="setCustomMusicUrl()" class="px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-inviee-gold border border-inviee-gold/40 rounded text-xs transition">
+                            Set Link
+                        </button>
+
+                        <label class="cursor-pointer px-2.5 py-1 bg-stone-800 hover:bg-stone-700 text-inviee-gold border border-inviee-gold/40 rounded text-xs flex items-center gap-1 transition">
+                            <i class="fa-solid fa-upload"></i> Upload MP3
+                            <input type="file" id="custom-music-file" accept="audio/*" onchange="handleAudioUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-stone-400 italic">
+                    URL Aktif Saat Ini: <span id="current-url-display" class="text-inviee-gold underline font-mono">hi.inviee.id/sari-syahman/?to=Ersi+Base</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- FLOATING MUSIC PLAYER BUTTON (Inviee Style) -->
+    <div id="floating-audio-player" class="fixed bottom-6 right-6 z-40 hidden">
+        <button onclick="toggleAudio()" class="w-12 h-12 rounded-full bg-inviee-dark text-inviee-gold shadow-2xl border-2 border-inviee-gold flex items-center justify-center relative transform active:scale-90 transition duration-300">
+            <i id="floating-audio-icon" class="fa-solid fa-compact-disc text-xl"></i>
+        </button>
+    </div>
+
+    <!-- MAIN INVIEE.ID CONTAINER -->
+    <main class="max-w-md mx-auto my-4 sm:my-8 bg-inviee-card shadow-2xl rounded-[32px] overflow-hidden border border-inviee-border min-h-[90vh] relative inviee-pattern">
+
+        <!-- 1. COVER / HERO SECTION -->
+        <section id="cover" class="relative min-h-[92vh] flex flex-col justify-between p-8 text-center bg-stone-900 text-white overflow-hidden">
+            <!-- Aesthetic Layer Overlay -->
+            <div class="absolute inset-0 z-0 opacity-30 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=80');"></div>
+            <div class="absolute inset-0 z-0 bg-gradient-to-t from-stone-950 via-stone-900/80 to-stone-950/60"></div>
+
+            <!-- Top Header -->
+            <div class="relative z-10 pt-10">
+                <span class="font-sans tracking-[0.3em] text-[10px] uppercase text-inviee-gold block mb-3 font-semibold">The Wedding Of</span>
+                <h1 class="font-script text-6xl text-inviee-goldlight py-2">Sari &amp; Syahman</h1>
+                <p class="font-serif text-xs tracking-widest text-stone-300 mt-2 uppercase">Kamis, 10 Desember 2026</p>
+            </div>
+
+            <!-- Recipient Card Box (Inviee Signature Box) -->
+            <div class="relative z-10 my-8 glass-inviee p-6 rounded-2xl border border-inviee-gold/30 text-stone-800 shadow-2xl">
+                <p class="text-[11px] text-inviee-subtle uppercase tracking-widest mb-2 font-medium">Kepada Yth. Bapak/Ibu/Saudara/i</p>
+                <h2 id="invitation-guest-name" class="font-serif text-2xl font-bold text-inviee-dark my-1">
+                    Ersi Base
+                </h2>
+                <p class="text-[11px] text-stone-500 italic mt-2">Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
+
+                <button onclick="openInvitation()" class="mt-6 w-full py-3 bg-inviee-dark text-inviee-gold font-sans font-semibold text-xs tracking-widest uppercase rounded-xl shadow-lg hover:bg-inviee-gold hover:text-stone-900 transition-all transform active:scale-95 flex items-center justify-center gap-2 border border-inviee-gold/40">
+                    <i class="fa-solid fa-envelope-open text-sm"></i>
+                    <span>Buka Undangan</span>
+                </button>
+            </div>
+
+            <div class="relative z-10 pb-4">
+                <p class="text-[10px] text-stone-400 tracking-widest uppercase font-sans">#SariSyahmanHalal</p>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT (UNLOCKED UPON OPENING) -->
+        <div id="wedding-content" class="hidden">
+            
+            <!-- 2. AYAT SUCI AL-QUR'AN SECTION -->
+            <section class="py-14 px-8 text-center border-b border-inviee-border bg-white">
+                <div class="w-10 h-10 rounded-full bg-inviee-bg text-inviee-gold flex items-center justify-center mx-auto mb-4 border border-inviee-border">
+                    <i class="fa-solid fa-quote-left text-sm"></i>
+                </div>
+                <p class="font-serif text-sm text-stone-600 italic leading-relaxed mb-4">
+                    "Dan di antara tanda-tanda (kebesaran-Nya) ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang."
+                </p>
+                <span class="font-sans font-bold text-xs tracking-widest text-inviee-gold uppercase">QS. Ar-Rum : 21</span>
+            </section>
+
+            <!-- 3. PROFIL MEMPELAI SECTION (SARI & SYAHMAN) -->
+            <section class="py-14 px-8 text-center bg-inviee-bg border-b border-inviee-border">
+                <div class="mb-10">
+                    <span class="font-script text-4xl text-inviee-gold block mb-2">Assalamu’alaikum Wr. Wb.</span>
+                    <p class="text-xs text-inviee-subtle leading-relaxed max-w-xs mx-auto">
+                        Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan syukuran pernikahan putra-putri kami:
+                    </p>
+                </div>
+
+                <!-- Mempelai Wanita -->
+                <div class="mb-10 bg-white p-6 rounded-2xl shadow-sm border border-inviee-border">
+                    <h3 class="font-serif text-2xl font-bold text-inviee-dark mb-1">Sari Asmiani, S.Pd.</h3>
+                    <p class="text-xs font-semibold text-inviee-gold mb-1">Putri Pertama Dari</p>
+                    <p class="text-xs text-stone-600">Bapak H. Syarifudin <br>&amp; Ibu Hj. Nur Hidayah</p>
+                    <a href="https://instagram.com/srsmiani" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-stone-400 hover:text-inviee-gold mt-3 font-medium">
+                        <i class="fa-brands fa-instagram text-sm"></i> @srsmiani
+                    </a>
+                </div>
+
+                <div class="font-script text-5xl text-inviee-gold my-6">&amp;</div>
+
+                <!-- Mempelai Pria -->
+                <div class="mt-6 bg-white p-6 rounded-2xl shadow-sm border border-inviee-border">
+                    <h3 class="font-serif text-2xl font-bold text-inviee-dark mb-1">Syahman Maulana Putra, S.A.P.</h3>
+                    <p class="text-xs font-semibold text-inviee-gold mb-1">Putra Pertama Dari</p>
+                    <p class="text-xs text-stone-600">Bapak Zainuddin A. Hasyim (Alm) <br>&amp; Ibu Sri Niningsih</p>
+                    <a href="https://instagram.com/syhmans" target="_blank" class="inline-flex items-center gap-1.5 text-xs text-stone-400 hover:text-inviee-gold mt-3 font-medium">
+                        <i class="fa-brands fa-instagram text-sm"></i> @syhmans
+                    </a>
+                </div>
+            </section>
+
+            <!-- 4. SAVE THE DATE & LIVE COUNTDOWN -->
+            <section class="py-14 px-8 bg-stone-900 text-white text-center">
+                <span class="font-sans text-[10px] tracking-[0.25em] text-inviee-gold uppercase font-semibold block mb-2">Save The Date</span>
+                <h3 class="font-serif text-2xl text-stone-100 font-bold mb-8">Menghitung Hari</h3>
+
+                <div class="grid grid-cols-4 gap-2 max-w-xs mx-auto mb-8">
+                    <div class="bg-stone-800/80 p-3 rounded-xl border border-stone-700">
+                        <span id="cd-days" class="font-serif text-2xl font-bold text-inviee-goldlight block">00</span>
+                        <span class="text-[9px] text-stone-400 uppercase tracking-widest font-sans">Hari</span>
+                    </div>
+                    <div class="bg-stone-800/80 p-3 rounded-xl border border-stone-700">
+                        <span id="cd-hours" class="font-serif text-2xl font-bold text-inviee-goldlight block">00</span>
+                        <span class="text-[9px] text-stone-400 uppercase tracking-widest font-sans">Jam</span>
+                    </div>
+                    <div class="bg-stone-800/80 p-3 rounded-xl border border-stone-700">
+                        <span id="cd-minutes" class="font-serif text-2xl font-bold text-inviee-goldlight block">00</span>
+                        <span class="text-[9px] text-stone-400 uppercase tracking-widest font-sans">Menit</span>
+                    </div>
+                    <div class="bg-stone-800/80 p-3 rounded-xl border border-stone-700">
+                        <span id="cd-seconds" class="font-serif text-2xl font-bold text-inviee-goldlight block">00</span>
+                        <span class="text-[9px] text-stone-400 uppercase tracking-widest font-sans">Detik</span>
+                    </div>
+                </div>
+
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Pernikahan+Sari+%26+Syahman&dates=20261210T020000Z/20261210T080000Z" target="_blank" 
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-inviee-gold hover:bg-inviee-golddark text-stone-900 font-semibold text-xs rounded-full shadow transition">
+                    <i class="fa-regular fa-calendar-plus"></i> Simpan Tanggal di Kalender
+                </a>
+            </section>
+
+            <!-- 5. ACARA NIKAH & LOKASI -->
+            <section class="py-14 px-8 bg-white border-b border-inviee-border">
+                <div class="text-center mb-10">
+                    <span class="font-sans text-[10px] tracking-[0.25em] text-inviee-gold uppercase font-semibold block mb-1">Rangkaian Acara</span>
+                    <h3 class="font-serif text-2xl text-inviee-dark font-bold">Waktu &amp; Tempat</h3>
+                </div>
+
+                <!-- Akad Nikah -->
+                <div class="bg-inviee-bg p-6 rounded-2xl border border-inviee-border mb-6 text-center">
+                    <div class="w-10 h-10 rounded-full bg-white text-inviee-gold flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fa-solid fa-hands-praying text-sm"></i>
+                    </div>
+                    <h4 class="font-serif text-lg font-bold text-inviee-dark mb-1">AKAD NIKAH</h4>
+                    <p class="text-xs text-inviee-gold font-semibold mb-2">Kamis, 10 Desember 2026</p>
+                    <p class="text-xs text-stone-600"><i class="fa-regular fa-clock mr-1"></i> Pukul: 09.00 WIB</p>
+                </div>
+
+                <!-- Walimatul 'Ursy (Resepsi) -->
+                <div class="bg-inviee-bg p-6 rounded-2xl border border-inviee-border mb-6 text-center">
+                    <div class="w-10 h-10 rounded-full bg-white text-inviee-gold flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <i class="fa-solid fa-champagne-glasses text-sm"></i>
+                    </div>
+                    <h4 class="font-serif text-lg font-bold text-inviee-dark mb-1">WALIMATUL ’URSY</h4>
+                    <p class="text-xs text-inviee-gold font-semibold mb-2">Kamis, 10 Desember 2026</p>
+                    <p class="text-xs text-stone-600"><i class="fa-regular fa-clock mr-1"></i> Pukul: 10.00 WIB – Selesai</p>
+                </div>
+
+                <!-- Lokasi Detail -->
+                <div class="bg-white p-6 rounded-2xl border border-stone-200 text-center shadow-sm">
+                    <i class="fa-solid fa-map-pin text-2xl text-inviee-gold mb-2"></i>
+                    <h5 class="font-serif font-bold text-sm text-inviee-dark mb-2">Lokasi Acara</h5>
+                    <p class="text-xs text-stone-600 leading-relaxed mb-5">
+                        Jl. Keruing gang. A1 No.14 Rt. 10 Rw. 04 (Belakang Sanggar Pramuka), Kel. Selat Barat, Kec. Selat, Kab. Kapuas, Kalimantan Tengah.
+                    </p>
+                    <a href="https://maps.google.com/?q=Jl.+Keruing+gang.+A1+No.14+Kapuas" target="_blank" 
+                        class="inline-flex items-center gap-2 px-5 py-2.5 bg-inviee-dark text-inviee-gold text-xs font-semibold rounded-full hover:bg-inviee-gold hover:text-stone-900 transition">
+                        <i class="fa-solid fa-location-arrow"></i> Petunjuk Google Maps
+                    </a>
+                </div>
+            </section>
+
+            <!-- 6. OUR STORY (KISAH KITA) -->
+            <section class="py-14 px-8 bg-inviee-bg border-b border-inviee-border">
+                <div class="text-center mb-10">
+                    <span class="font-sans text-[10px] tracking-[0.25em] text-inviee-gold uppercase font-semibold block mb-1">Perjalanan Cinta</span>
+                    <h3 class="font-serif text-2xl text-inviee-dark font-bold">Our Story</h3>
+                </div>
+
+                <div class="space-y-6 relative before:absolute before:inset-0 before:left-3 before:w-0.5 before:bg-inviee-gold/30">
+                    <!-- Story 1 -->
+                    <div class="relative pl-8">
+                        <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-inviee-gold ring-4 ring-inviee-bg"></div>
+                        <span class="text-[10px] font-bold text-inviee-gold uppercase tracking-wider block mb-1">Awal Perkenalan</span>
+                        <p class="text-xs text-stone-600 leading-relaxed bg-white p-4 rounded-xl border border-inviee-border">
+                            Pertemuan kami berawal di masa sekolah. Berawal dari sapaan sederhana hingga tumbuh rasa saling mendukung satu sama lain.
+                        </p>
+                    </div>
+
+                    <!-- Story 2 -->
+                    <div class="relative pl-8">
+                        <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-inviee-gold ring-4 ring-inviee-bg"></div>
+                        <span class="text-[10px] font-bold text-inviee-gold uppercase tracking-wider block mb-1">Meniti Pendewasaan</span>
+                        <p class="text-xs text-stone-600 leading-relaxed bg-white p-4 rounded-xl border border-inviee-border">
+                            Sempat berjarak demi mengejar cita-cita dan pendidikan masing-masing, menempa kami menjadi pribadi yang lebih dewasa.
+                        </p>
+                    </div>
+
+                    <!-- Story 3 -->
+                    <div class="relative pl-8">
+                        <div class="absolute left-1.5 top-1.5 w-3 h-3 rounded-full bg-inviee-gold ring-4 ring-inviee-bg"></div>
+                        <span class="text-[10px] font-bold text-inviee-gold uppercase tracking-wider block mb-1">Kembali Bertemu &amp; Menikah</span>
+                        <p class="text-xs text-stone-600 leading-relaxed bg-white p-4 rounded-xl border border-inviee-border">
+                            Takdir Allah mempertemukan kami kembali di waktu yang tepat. Kami yakin untuk mengikat janji suci pernikahan.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. AMPLOP DIGITAL & KADO -->
+            <section class="py-14 px-8 bg-stone-900 text-white text-center">
+                <span class="font-sans text-[10px] tracking-[0.25em] text-inviee-gold uppercase font-semibold block mb-1">Tanda Kasih</span>
+                <h3 class="font-serif text-2xl text-inviee-goldlight font-bold mb-3">Amplop Digital</h3>
+                <p class="text-xs text-stone-400 leading-relaxed mb-8 max-w-xs mx-auto">
+                    Doa restu Anda merupakan karunia terindah bagi kami. Namun bagi Anda yang ingin memberi hadiah, dapat dikirimkan melalui:
+                </p>
+
+                <!-- Rekening 1 -->
+                <div class="bg-stone-800 p-5 rounded-2xl border border-stone-700 mb-4 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-xs tracking-widest text-inviee-gold">REKENING SARI</span>
+                        <i class="fa-solid fa-credit-card text-stone-500 text-sm"></i>
+                    </div>
+                    <div class="flex items-center justify-between bg-stone-900 p-3 rounded-xl border border-stone-700">
+                        <span id="rek-1" class="font-mono text-xs text-stone-200">018001152534505</span>
+                        <button onclick="copyAccount('018001152534505', 'btn-rek-1')" id="btn-rek-1" class="text-xs text-inviee-gold font-semibold hover:underline">
+                            Salin
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-stone-400 mt-2">a.n. Sari Asmiani</p>
+                </div>
+
+                <!-- Rekening 2 -->
+                <div class="bg-stone-800 p-5 rounded-2xl border border-stone-700 mb-6 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-xs tracking-widest text-inviee-gold">REKENING SYAHMAN</span>
+                        <i class="fa-solid fa-credit-card text-stone-500 text-sm"></i>
+                    </div>
+                    <div class="flex items-center justify-between bg-stone-900 p-3 rounded-xl border border-stone-700">
+                        <span id="rek-2" class="font-mono text-xs text-stone-200">343101033870531</span>
+                        <button onclick="copyAccount('343101033870531', 'btn-rek-2')" id="btn-rek-2" class="text-xs text-inviee-gold font-semibold hover:underline">
+                            Salin
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-stone-400 mt-2">a.n. Syahman Maulana Putra</p>
+                </div>
+
+                <!-- Alamat Kado Fisik -->
+                <div class="bg-stone-800/60 p-5 rounded-2xl border border-stone-700/60 text-left">
+                    <div class="flex items-center gap-2 text-inviee-gold text-xs font-semibold mb-2">
+                        <i class="fa-solid fa-box-archive"></i>
+                        <span>Kirim Kado Fisik</span>
+                    </div>
+                    <p class="text-xs text-stone-300 leading-relaxed">
+                        a.n. Sari Asmiani<br>
+                        Jl. Keruing gang. A1 No. 14 Rt. 10 Rw. 04, Kel. Selat Barat, Kec. Selat, Kab. Kapuas, Kalimantan Tengah.
+                    </p>
+                </div>
+            </section>
+
+            <!-- 8. RSVP & FEED UCAPAN -->
+            <section class="py-14 px-8 bg-white">
+                <div class="text-center mb-8">
+                    <span class="font-sans text-[10px] tracking-[0.25em] text-inviee-gold uppercase font-semibold block mb-1">Buku Tamu</span>
+                    <h3 class="font-serif text-2xl text-inviee-dark font-bold">RSVP &amp; Ucapan</h3>
+                </div>
+
+                <form onsubmit="submitRSVP(event)" class="space-y-4 bg-inviee-bg p-5 rounded-2xl border border-inviee-border mb-8">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Nama Pengirim</label>
+                        <input type="text" id="rsvp-name" required class="w-full text-xs p-2.5 bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-inviee-gold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Konfirmasi Kehadiran</label>
+                        <select id="rsvp-status" class="w-full text-xs p-2.5 bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-inviee-gold">
+                            <option value="Hadir">Hadir (1 Orang)</option>
+                            <option value="Hadir (2 Orang)">Hadir (2 Orang)</option>
+                            <option value="Ragu-ragu">Ragu-ragu</option>
+                            <option value="Tidak Hadir">Tidak Bisa Hadir</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Pilih Stiker Doa</label>
+                        <div class="grid grid-cols-4 gap-2 text-center text-lg">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sticker" value="💍" checked class="peer hidden">
+                                <div class="p-2 bg-white rounded-xl peer-checked:bg-inviee-goldlight peer-checked:border-inviee-gold border border-stone-200">💍</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sticker" value="❤️" class="peer hidden">
+                                <div class="p-2 bg-white rounded-xl peer-checked:bg-inviee-goldlight peer-checked:border-inviee-gold border border-stone-200">❤️</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sticker" value="🤲" class="peer hidden">
+                                <div class="p-2 bg-white rounded-xl peer-checked:bg-inviee-goldlight peer-checked:border-inviee-gold border border-stone-200">🤲</div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="sticker" value="🎉" class="peer hidden">
+                                <div class="p-2 bg-white rounded-xl peer-checked:bg-inviee-goldlight peer-checked:border-inviee-gold border border-stone-200">🎉</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 mb-1">Ucapan &amp; Doa</label>
+                        <textarea id="rsvp-message" rows="3" required placeholder="Tuliskan ucapan dan doa terbaik Anda..." class="w-full text-xs p-2.5 bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-inviee-gold"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-inviee-dark text-inviee-gold font-semibold text-xs rounded-xl hover:bg-inviee-gold hover:text-stone-900 transition shadow">
+                        Kirim Ucapan
+                    </button>
+                </form>
+
+                <!-- List Ucapan Feed -->
+                <div id="ucapan-feed" class="space-y-3">
+                    <div class="p-4 bg-inviee-bg rounded-xl border border-inviee-border text-xs">
+                        <div class="flex items-center justify-between font-semibold text-inviee-dark">
+                            <span>Ersi Base 💍</span>
+                            <span class="text-[10px] text-stone-400 font-normal">Baru saja</span>
+                        </div>
+                        <p class="text-stone-600 mt-1.5 leading-relaxed">Selamat atas pernikahan Sari &amp; Syahman! Semoga menjadi keluarga sakinah, mawaddah, warahmah. Amin!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. FOOTER INVIEE.ID STYLE -->
+            <footer class="py-10 bg-stone-950 text-stone-400 text-center text-xs border-t border-stone-800">
+                <p class="font-script text-3xl text-inviee-gold mb-2">Sari &amp; Syahman</p>
+                <p class="text-[11px] text-stone-500 mb-4">Terima kasih atas doa &amp; kehadiran Anda.</p>
+                <div class="pt-4 border-t border-stone-900 text-[10px] text-stone-600">
+                    Digital Invitation Created with <i class="fa-solid fa-heart text-inviee-gold"></i> Inviee Style
+                </div>
+            </footer>
+        </div>
+
+    </main>
+
+    <!-- HIDDEN AUDIO ELEMENT -->
+    <audio id="audio-player" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=romantic-wedding-piano-115865.mp3"></audio>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-inviee-dark text-inviee-gold px-5 py-2.5 rounded-full text-xs shadow-2xl border border-inviee-gold/40 opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-text">Berhasil disalin!</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const audioPlayer = document.getElementById('audio-player');
+        let isPlaying = false;
+        let isPanelOpen = true;
+
+        window.onload = function() {
+            // Parse query parameter '?to='
+            const urlParams = new URLSearchParams(window.location.search);
+            const guest = urlParams.get('to');
+            
+            if (guest && guest.trim() !== "") {
+                const decodedName = decodeURIComponent(guest);
+                document.getElementById('input-guest-name').value = decodedName;
+                updateGuestName(decodedName, false);
+            } else {
+                updateGuestName("Ersi Base", false);
+            }
+
+            startCountdown();
+        };
+
+        // Open Invitation Action (Inviee Interactive Scroll Unlock)
+        function openInvitation() {
+            document.getElementById('wedding-content').classList.remove('hidden');
+            document.getElementById('floating-audio-player').classList.remove('hidden');
+
+            // Scroll smoothly to Ayat section
+            document.getElementById('wedding-content').scrollIntoView({ behavior: 'smooth' });
+
+            // Play background music
+            playAudio();
+        }
+
+        // Real-time Guest Name Updating
+        function updateGuestName(name, updateInput = true) {
+            const displayName = name.trim() !== "" ? name : "Nama Tamu";
+            document.getElementById('invitation-guest-name').textContent = displayName;
+            document.getElementById('rsvp-name').value = displayName;
+
+            // Generate Inviee-like link display
+            const baseUrl = window.location.origin + window.location.pathname;
+            const fullUrl = `${baseUrl}?to=${encodeURIComponent(displayName)}`;
+            document.getElementById('current-url-display').textContent = fullUrl;
+        }
+
+        function copyGeneratedLink() {
+            const guestName = document.getElementById('input-guest-name').value || "Ersi Base";
+            const baseUrl = window.location.origin + window.location.pathname;
+            const fullUrl = `${baseUrl}?to=${encodeURIComponent(guestName)}`;
+            
+            const tempInput = document.createElement("input");
+            tempInput.value = fullUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast("Link Tamu Berhasil Disalin!");
+        }
+
+        // Panel Toggle Logic
+        function toggleControlPanel() {
+            const panelBody = document.getElementById('control-panel-body');
+            const icon = document.getElementById('panel-toggle-icon');
+            const label = document.getElementById('panel-toggle-text');
+
+            if (isPanelOpen) {
+                panelBody.classList.add('hidden');
+                icon.className = "fa-solid fa-chevron-down";
+                label.textContent = "Buka Panel";
+                isPanelOpen = false;
+            } else {
+                panelBody.classList.remove('hidden');
+                icon.className = "fa-solid fa-chevron-up";
+                label.textContent = "Tutup Panel";
+                isPanelOpen = true;
+            }
+        }
+
+        // Custom Audio Handlers
+        function playAudio() {
+            audioPlayer.play().then(() => {
+                isPlaying = true;
+                document.getElementById('floating-audio-icon').classList.add('audio-disk-rotate');
+            }).catch(() => {
+                console.log("Audio autoplay prevented.");
+            });
+        }
+
+        function toggleAudio() {
+            const icon = document.getElementById('floating-audio-icon');
+            if (isPlaying) {
+                audioPlayer.pause();
+                isPlaying = false;
+                icon.classList.remove('audio-disk-rotate');
+            } else {
+                playAudio();
+            }
+        }
+
+        function setCustomMusicUrl() {
+            const urlInput = document.getElementById('custom-music-url').value.trim();
+            if (urlInput !== "") {
+                audioPlayer.src = urlInput;
+                playAudio();
+                showToast("URL Musik Berhasil Diterapkan!");
+            } else {
+                showToast("Masukkan URL MP3 yang valid");
+            }
+        }
+
+        function handleAudioUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const objectUrl = URL.createObjectURL(file);
+                audioPlayer.src = objectUrl;
+                playAudio();
+                showToast("File Lagu Berhasil Diupload!");
+            }
+        }
+
+        // Account Copy Function
+        function copyAccount(text, btnId) {
+            const tempInput = document.createElement("input");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast("Nomor rekening berhasil disalin!");
+        }
+
+        // RSVP Submit
+        function submitRSVP(e) {
+            e.preventDefault();
+            const name = document.getElementById('rsvp-name').value;
+            const status = document.getElementById('rsvp-status').value;
+            const msg = document.getElementById('rsvp-message').value;
+            const sticker = document.querySelector('input[name="sticker"]:checked').value;
+
+            const feed = document.getElementById('ucapan-feed');
+            const newComment = document.createElement('div');
+            newComment.className = "p-4 bg-inviee-bg rounded-xl border border-inviee-border text-xs animate-fade-in";
+            newComment.innerHTML = `
+                <div class="flex items-center justify-between font-semibold text-inviee-dark">
+                    <span>${escapeHtml(name)} ${sticker}</span>
+                    <span class="text-[10px] text-inviee-gold font-normal bg-white px-2 py-0.5 rounded border border-inviee-border">${status}</span>
+                </div>
+                <p class="text-stone-600 mt-1.5 leading-relaxed">${escapeHtml(msg)}</p>
+            `;
+            
+            feed.prepend(newComment);
+            document.getElementById('rsvp-message').value = "";
+            showToast("Ucapan berhasil dikirim!");
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Countdown Timer Target Date
+        function startCountdown() {
+            const targetDate = new Date("December 10, 2026 09:00:00").getTime();
+
+            setInterval(() => {
+                const now = new Date().getTime();
+                const difference = targetDate - now;
+
+                if (difference > 0) {
+                    const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                    document.getElementById("cd-days").textContent = days < 10 ? "0" + days : days;
+                    document.getElementById("cd-hours").textContent = hours < 10 ? "0" + hours : hours;
+                    document.getElementById("cd-minutes").textContent = minutes < 10 ? "0" + minutes : minutes;
+                    document.getElementById("cd-seconds").textContent = seconds < 10 ? "0" + seconds : seconds;
+                }
+            }, 1000);
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
